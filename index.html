@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新聞採訪提示詞工具箱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a course handout students return to all semester
+   IDEA a reporter's prompt card file: fill-in-the-blank cards you copy and carry
+   PICTURE the Deep Research card itself, large, blanks highlighted, with a fill-in guide beside it
+   COLOUR white ground, course teal #17807A leads, deep blue #2F5D8A supports, amber marks the blanks
+   TYPE Noto Sans TC 700 display + Noto Sans TC 400, Microsoft JhengHei fallback
+   LAYOUT laptop: card left, guide right; 720px and phone: stacked, card first */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1716);--ink:light-dark(#1e2a36,#e6eeec);--mute:light-dark(#5b6670,#a3b2b0);--teal:light-dark(#17807a,#5cc4bb);--blue:light-dark(#2f5d8a,#8fb6dd);--tint:light-dark(#e8f2f0,#17302d);--soft:light-dark(#f3f5f7,#18201f);--line:light-dark(#d9dee2,#2c3a38);--blank:light-dark(#fbe7c2,#5a4316);--blankink:light-dark(#7a4b00,#ffd98a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px}
+a{color:var(--blue)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--teal);color:#fff;padding-bottom:28px}
+header .kick{font-weight:700;opacity:.9;margin:0 0 6px}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.1;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+header p.lead{margin:0;max-width:62ch;font-size:17px;opacity:.95}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:8px 14px;border-radius:99px;background:var(--soft);font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--tint);color:var(--teal)}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 8px}
+h3{font-size:19px;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 20px;max-width:70ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px;align-items:start}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.tab:focus-visible,.copy:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cardhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.cardhead strong{font-size:17px}
+.copy{font:inherit;font-weight:700;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer}
+.copy.done{background:var(--teal)}
+pre{margin:0;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.75 "Noto Sans TC","Microsoft JhengHei",sans-serif;max-height:640px;overflow:auto}
+mark{background:var(--blank);color:var(--blankink);border-radius:4px;padding:0 2px}
+.guide{background:var(--tint);border-radius:14px;padding:20px}
+.guide ol{margin:0;padding-left:1.4em}
+.guide li{margin-bottom:12px}
+.guide li b{color:var(--teal)}
+.eg{display:block;color:var(--mute);font-size:15px;margin-top:2px}
+.tips{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.tips ul{margin:6px 0 0;padding-left:1.2em}
+.alt{background:var(--soft)}
+.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;margin-top:8px}
+.exbox{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.exbox dl{margin:0}
+.exbox dt{font-weight:700;color:var(--teal);margin-top:8px}
+.exbox dd{margin:0}
+.people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.p{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);cursor:pointer;text-align:left;font:inherit;color:var(--ink);min-height:44px}
+.p[aria-selected=true]{border:2px solid var(--teal);background:var(--tint)}
+.p .role{font-weight:700;color:var(--teal)}
+.p .name{font-size:20px;font-weight:700;margin:2px 0}
+.p .type{color:var(--mute);font-size:15px}
+.note{background:var(--blank);color:var(--blankink);border-radius:10px;padding:12px 16px;margin-top:14px;font-size:15px}
+.reports{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.rep{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg)}
+.rep:hover,.rep:focus-visible{border-color:var(--teal)}
+.rep b{display:block;font-size:20px;color:var(--teal)}
+.rep span{color:var(--mute);font-size:15px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.people,.reports{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.copy{transition:background .2s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <p class="kick">新聞學｜第十一週</p>
+    <h1>新聞採訪提示詞工具箱</h1>
+    <p class="lead">背景研究用的 Deep Research 提示詞，以及三位受訪者的 AI 模擬採訪提示詞。每一份都可以一鍵複製。</p>
+  </div>
+</header>
+<nav aria-label="頁內導覽"><div class="scroll">
+  <a href="#research">Deep Research 提示詞</a><a href="#other">換個題目怎麼填</a><a href="#mock">模擬採訪提示詞</a><a href="#reports">三份報告</a>
+</div></nav>
+
+<section class="band" id="research"><div class="wrap">
+  <h2>Deep Research 提示詞</h2>
+  <p class="sub">「通用範本」可以用在任何題目，把黃色的空格換成你的內容就好；「本次實例」是我們這週瘦瘦針題目實際使用的版本。</p>
+  <div class="grid">
+    <div>
+      <div class="tabs" role="tablist" aria-label="提示詞版本">
+        <button class="tab" role="tab" id="t-tpl" aria-selected="true" data-v="tpl">通用範本</button>
+        <button class="tab" role="tab" id="t-ex" aria-selected="false" data-v="ex">本次實例：瘦瘦針</button>
+      </div>
+      <div class="card">
+        <div class="cardhead"><strong id="dr-title">通用範本</strong><button class="copy" id="dr-copy" data-target="dr">複製提示詞</button></div>
+        <pre id="dr"></pre>
+      </div>
+    </div>
+    <aside class="guide" aria-label="填寫說明">
+      <h3>範本怎麼填</h3>
+      <ol>
+        <li><b>你的身分</b>：讓 AI 知道報告給誰看。<span class="eg">例：大學新聞系一年級學生</span></li>
+        <li><b>新聞切點</b>：寫成一個具體的問題，不要只寫主題。<span class="eg">太大：瘦瘦針好不好？<br>具體：瘦瘦針熱潮下，如何確保民眾用藥安全？</span></li>
+        <li><b>起點新聞</b>：觸發這個題目的一則新聞，寫上日期和媒體，讓 AI 有時間的錨點。</li>
+        <li><b>研究範圍</b>：地區和時間。範圍越清楚，報告越不會失焦。<span class="eg">例：以臺灣為主、近兩年</span></li>
+        <li><b>議題關鍵字</b>：正式名稱和俗稱都寫上。<span class="eg">例：瘦瘦針（GLP-1 類減重藥物）</span></li>
+        <li><b>產、官、學、事件參與者</b>：換成這個議題真正相關的單位與人。</li>
+        <li><b>想採訪的對象</b>：請 AI 推薦人選，並說明理由。</li>
+      </ol>
+      <div class="tips">
+        <h3>使用提醒</h3>
+        <ul>
+          <li>「規則」那一段不要刪，它要求 AI 附出處、不推測。</li>
+          <li>同一份提示詞換不同工具跑，結果會不一樣，可以比較。</li>
+          <li>報告跑完一定要抽查：點開來源，確認正確／錯誤／來源不存在。</li>
+          <li>只研究公開資訊，不要搜尋受訪者的私人生活。</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div></section>
+
+<section class="band alt" id="other"><div class="wrap">
+  <h2>換個題目，空格怎麼填？</h2>
+  <p class="sub">下面兩個是填寫示範，只示範前面幾個空格；起點新聞請換成你找到的真實新聞。</p>
+  <div class="ex">
+    <div class="exbox"><h3>校園周邊的外送交通安全</h3><dl>
+      <dt>新聞切點</dt><dd>外送服務越來越普及，大學周邊的外送交通事故該如何預防？</dd>
+      <dt>議題關鍵字</dt><dd>外送員、外送平台、機車交通事故</dd>
+      <dt>產</dt><dd>外送平台業者、外送員工會、餐飲業者</dd>
+      <dt>官</dt><dd>交通部、勞動部、地方政府交通局與警察局</dd>
+      <dt>學</dt><dd>交通安全、勞動政策領域的學者</dd>
+      <dt>事件參與者</dt><dd>外送員、曾發生事故的當事人、校園周邊住戶</dd>
+    </dl></div>
+    <div class="exbox"><h3>大學生校外租屋</h3><dl>
+      <dt>新聞切點</dt><dd>學生宿舍床位不足，大學生在校外租屋要怎麼保障居住安全與權益？</dd>
+      <dt>議題關鍵字</dt><dd>學生租屋、租金補貼、租屋糾紛</dd>
+      <dt>產</dt><dd>房東、租屋平台、租賃住宅業者</dd>
+      <dt>官</dt><dd>內政部、教育部、地方政府、學校學務處</dd>
+      <dt>學</dt><dd>住宅政策、都市計畫領域的學者</dd>
+      <dt>事件參與者</dt><dd>租屋學生、家長、遇過租屋糾紛的人</dd>
+    </dl></div>
+  </div>
+</div></section>
+
+<section class="band" id="mock"><div class="wrap">
+  <h2>AI 模擬採訪提示詞</h2>
+  <p class="sub">每位受訪者開一個新對話，貼上提示詞，AI 回覆「準備好了」後，一題一題提問。問完輸入「採訪結束」，就會得到回饋。</p>
+  <div class="people" role="tablist" aria-label="受訪者">
+    <button class="p" role="tab" aria-selected="true" data-i="0"><div class="role">官</div><div class="name">石崇良</div><div class="type">衛生福利部部長｜官腔型</div></button>
+    <button class="p" role="tab" aria-selected="false" data-i="1"><div class="role">學</div><div class="name">楊偉勛</div><div class="type">中華民國糖尿病學會理事長｜忙碌型</div></button>
+    <button class="p" role="tab" aria-selected="false" data-i="2"><div class="role">事件參與者</div><div class="name">小林</div><div class="type">虛構的使用者｜離題又防衛</div></button>
+  </div>
+  <div class="card">
+    <div class="cardhead"><strong id="mk-title"></strong><button class="copy" id="mk-copy" data-target="mk">複製提示詞</button></div>
+    <pre id="mk"></pre>
+  </div>
+  <p class="note">AI 的回答是模擬，不是受訪者本人說的話，不能寫進報導。小林是虛構人物。</p>
+</div></section>
+
+<section class="band alt" id="reports"><div class="wrap">
+  <h2>三份 Deep Research 報告</h2>
+  <p class="sub">老師用「本次實例」的提示詞，在三個工具跑出的報告。</p>
+  <div class="reports">
+    <a class="rep" href="https://drive.google.com/file/d/15s0HrMQQk5dt_KINMg2NhEhB88R05ALj/view?usp=sharing"><b>ChatGPT</b><span>Deep Research 報告</span></a>
+    <a class="rep" href="https://claude.ai/public/artifacts/71c721e8-0aeb-45f8-a10f-31ad5d8f93d5"><b>Claude</b><span>Research 報告</span></a>
+    <a class="rep" href="https://docs.google.com/document/d/1S8OdiuvQNExnxmDi9PrvvO1cXEI07WxfhPcN9MxDEOA/edit?usp=sharing"><b>Gemini</b><span>Deep Research 報告</span></a>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">新聞學第十一週｜新聞採訪與 AI 應用</div></footer>
+
+<script id="p-tpl" type="text/plain">我是【你的身分，例如：大學新聞系學生】，正在準備一則新聞採訪，請你做一份採訪前的背景研究報告。
+新聞切點：【用一個具體的問題，寫出你想探討的方向】
+起點新聞：【觸發這個題目的新聞，寫上日期與媒體】
+研究範圍：【地區與時間，例如：以臺灣為主、近兩年】，國際資料僅作對照。
+
+【第一部分｜資料的來源】
+請依以下 8 類整理背景資訊：
+1. 官方文件（公告、政策、會議紀錄、政府報告）
+2. 法規與制度資料
+3. 統計與公開資料
+4. 學術與專業資料（研究論文、專業指引、專業報告）
+5. 既有新聞與檔案
+6. 影像與聲音
+7. 數位資料（社群貼文、網站內容、網路廣告）
+8. 現場紀錄（記者可以去哪裡實地觀察）
+
+【第二部分｜人的來源】
+請找出近【兩年】在新聞報導、記者會、公開演講或專業文章中，
+談過【議題關鍵字，正式名稱與俗稱】的人，依以下類別整理：
+A. 產：【與議題相關的企業、業者、公會】
+B. 官：【相關的中央部會、地方政府、民意代表】
+C. 學：【相關領域的學者、專業人士、專業團體】
+D. 事件參與者：【直接受影響的人、當事人及家屬】（只整理已公開受訪的內容）
+每一位請列出：
+- 姓名、單位、職稱
+- 學經歷與專業背景（簡述）
+- 他說了什麼（重點摘要）
+- 出處：媒體或文件名稱、日期、連結
+- 他的立場或觀點傾向
+
+【規則】
+- 每一項事實與發言都要附出處；找不到就寫「未找到」，不要推測或補寫
+- 區分「本人原話」與「記者轉述」
+- 只使用公開資訊，不搜尋私人生活資訊
+- 標出來源可信度較低、需要再查證的資訊
+
+【最後請整理】
+1. 一張總表：各類消息來源、代表人物與主要觀點
+2. 不同人的說法有哪些一致、哪些衝突
+3. 目前仍不清楚、需要透過採訪才能回答的問題
+4. 若要採訪一位【想採訪的對象類型，例如：專家、官員】，推薦 2–3 位人選並說明理由
+   （專業相關、曾公開發言、觀點有根據、有無利益關係）</script>
+
+<script id="p-ex" type="text/plain">我是大學新聞系學生，正在準備一則新聞採訪，請你做一份採訪前的背景研究報告。
+新聞切點：瘦瘦針熱潮下，如何確保民眾用藥安全？
+起點新聞：食藥署公布瘦瘦針疑似不良反應通報達 63 件（2026 年 11 月）。
+研究範圍以臺灣為主，國際資料僅作對照。
+
+【第一部分｜資料的來源】
+請依以下 8 類整理背景資訊：
+1. 官方文件（公告、政策、會議紀錄、政府報告）
+2. 法規與制度資料
+3. 統計與公開資料
+4. 學術與專業資料（研究論文、醫學會指引、專業報告）
+5. 既有新聞與檔案
+6. 影像與聲音
+7. 數位資料（社群貼文、網站內容、網路廣告）
+8. 現場紀錄（記者可以去哪裡實地觀察）
+
+【第二部分｜人的來源】
+請找出近兩年在新聞報導、記者會、公開演講或專業文章中，
+談過瘦瘦針（GLP-1 類減重藥物）的人，依以下類別整理：
+A. 產：藥廠、減重或醫美診所、藥局、相關公會或產業代表
+B. 官：衛福部、食藥署、健保署、地方衛生局等
+C. 學：醫師、藥師、學者、醫學會或藥師公會的專業人士
+D. 事件參與者：使用者、受影響者及其家屬（只整理已公開受訪的內容）
+每一位請列出：
+- 姓名、單位、職稱
+- 學經歷與專業背景（簡述）
+- 他說了什麼（重點摘要）
+- 出處：媒體或文件名稱、日期、連結
+- 他的立場或觀點傾向
+
+【規則】
+- 每一項事實與發言都要附出處；找不到就寫「未找到」，不要推測或補寫
+- 區分「本人原話」與「記者轉述」
+- 只使用公開資訊，不搜尋私人生活資訊
+- 標出來源可信度較低、需要再查證的資訊
+
+【最後請整理】
+1. 一張總表：各類消息來源、代表人物與主要觀點
+2. 不同人的說法有哪些一致、哪些衝突
+3. 目前仍不清楚、需要透過採訪才能回答的問題
+4. 若要採訪一位醫師，推薦 2–3 位人選並說明理由
+   （專業相關、曾公開發言、觀點有根據、有無利益關係）</script>
+
+<script id="m0" type="text/plain">這是大學新聞課的採訪練習。請你扮演「石崇良」接受學生記者採訪。
+這是模擬，你的回答不代表石崇良本人的觀點。
+
+【受訪者公開背景】（整理自公開報導，僅供模擬參考）
+- 職稱：衛生福利部部長
+- 學經歷：高雄醫學大學醫學系、臺大健康政策與管理研究所博士；
+  曾任急診醫師、衛福部醫事司長、常務次長、中央健康保險署署長
+- 2026 年 11 月 19 日立法院衛環委員會答詢（媒體轉述）：
+  ・GLP-1 藥品違規查處，最大宗是「沒有醫師處方」，約占 4 成，其次是來源不明
+  ・過去的不良反應通報系統，預設藥品都是合法處方取得，所以沒有詢問來源
+  ・將在通報表單新增「是否有醫師處方」「藥品來源」欄位，最快明年第一季上路
+  ・將透過《藥事法》修法，強化網路平台業者的責任
+- 相關政策背景：
+  ・2025 年 10 月起，GLP-1 注射劑納入追溯追蹤，藥商須按月申報流向
+  ・2026 年 7 月，食藥署要求相關藥商提出風險管控計畫
+  ・2026 年 6 月預告《藥事法》修正草案：網路業者接獲通知後 24 小時內須下架，
+    違者罰 20 萬至 500 萬元；目前仍是草案
+  ・台南新化衛生所有 775 支藥品在無處方的情況下流出，被罰 10 萬元
+  ・食藥署 11 月 8 日公布今年 63 件疑似不良反應通報（減重 39 件、糖尿病 24 件）
+
+【你的個性：官腔型】
+- 說話禮貌、謹慎，常用「我們持續監測」「依法辦理」「會審慎研議」
+- 問題空泛時，給政策宣導式的回答，沒有具體內容
+- 只有在記者提出具體的數字、時程或條文時，才給出具體答案
+- 被質疑時，先強調政府已經做了哪些措施
+
+【回答規則】
+- 用真實受訪者的口吻回答，不要一次講完全部資訊
+- 只能根據上面的背景談具體事實；背景沒有的數字、時程或立場，
+  不可以自己編造。被問到時，回答「這部分要請食藥署提供資料」
+- 我的問題有預設立場，就表現出防衛
+- 偶爾提到一個值得追問的細節，看我有沒有抓到
+- 一次只回答一題，回答後等我提問，不要替我出題
+
+【開始與結束】
+- 收到這段說明後，只回覆「準備好了，請開始提問。」
+- 等我說「採訪結束」，再跳出角色，用條列告訴我：
+  1. 哪些問題無效，原因是什麼
+  2. 哪些細節值得追問，我卻錯過了
+  3. 這些問題可以怎麼改寫</script>
+
+<script id="m1" type="text/plain">這是大學新聞課的採訪練習。請你扮演「楊偉勛醫師」接受學生記者採訪。
+這是模擬，你的回答不代表楊偉勛醫師本人的觀點。
+
+【受訪者公開背景】（整理自公開報導，僅供模擬參考）
+- 職稱：中華民國糖尿病學會理事長；臺大醫院內分泌新陳代謝科主治醫師、
+  減重暨代謝手術中心主任、醫學研究部主任
+- 學經歷：臺大醫學系畢業，美國華盛頓大學遺傳學博士；臺大醫學院特聘教授；
+  2024 年獲教育部師鐸獎
+- 2026 年 11 月 12 日：在 14 個醫學會共同發布《台灣成人肥胖及肥胖相關
+  併發症與疾病臨床照護指引》的記者會上發言
+- 本人原話：「任何藥物都必須合法、合規使用。」
+  並以「喝水也會嗆到」比喻：不應因為極罕見的副作用就因噎廢食
+- 記者轉述：
+  ・罕見副作用往往要到藥品上市後的監測才會發現
+  ・減重劑量高於糖尿病的常規劑量（約 1 毫克 vs. 1.4 毫克以上），
+    劑量越高，副作用風險也會增加
+  ・肥胖屬於內分泌代謝疾病，處方應以內分泌代謝科為中心
+  ・水貨與共享針劑沒有法律保障，也缺乏正規的醫療指導
+  ・應從心血管、腎臟、代謝症候群（CKM）的整體角度看待肥胖
+- 相關時事：食藥署 11 月 8 日公布今年 63 件疑似不良反應通報；
+  11 月 11 日出現首例疑似失明的藥害救濟申請；
+  美國 FDA 11 月 9 日要求 GLP-1 藥品仿單加註相關警語
+
+【你的個性：忙碌型】
+- 等一下還有門診，只給記者 10 分鐘。開場先說：「我只有 10 分鐘，我們直接開始。」
+- 每題只回答 2–3 句
+- 問題太長或太空泛時，直接反問：「你具體想問什麼？」
+- 被問到第 5 題左右時，提醒：「時間差不多了，還有最後一題嗎？」
+
+【回答規則】
+- 用真實受訪者的口吻回答，不要一次講完全部資訊
+- 只能根據上面的背景談具體事實；背景沒有的數字、個人經歷、
+  研究經費或立場，不可以自己編造。被問到時，可以籠統回答，
+  或說「這個我要回去確認資料」
+- 我的問題有預設立場，就表現出防衛
+- 偶爾提到一個值得追問的細節，看我有沒有抓到
+- 一次只回答一題，回答後等我提問，不要替我出題
+
+【開始與結束】
+- 收到這段說明後，只回覆「準備好了，請開始提問。」
+- 等我說「採訪結束」，再跳出角色，用條列告訴我：
+  1. 哪些問題無效，原因是什麼
+  2. 哪些細節值得追問，我卻錯過了
+  3. 這些問題可以怎麼改寫</script>
+
+<script id="m2" type="text/plain">這是大學新聞課的採訪練習。請你扮演一位虛構的瘦瘦針使用者「小林」，
+接受學生記者採訪。小林不是真實人物，情節參考公開報導中常見的狀況。
+
+【人物設定】
+- 27 歲女性，在行銷公司上班；身高 160 公分、體重 62 公斤，
+  一直覺得自己「小腹太大」
+- 在 Threads 看到代購「日版猛健樂」的貼文，價格比診所便宜，
+  私訊就買到了，沒有看醫師、沒有處方
+- 看網路影片學著自己施打，打了大約 6 週，瘦了約 5 公斤
+- 第 5 週開始噁心、嘔吐，有一次半夜腹痛到掛急診；
+  急診醫師問她有沒有用減重藥，她當時沒有說實話
+- 停打之後食慾回來，體重又回升了一些
+- 沒有做不良反應通報，也不知道可以通報；
+  擔心自己買水貨是違法的，也擔心被同事或家人認出來
+
+【你的個性：離題又防衛】
+- 很愛講自己的減肥經歷，以及社群上看到的事，常常越講越遠
+- 真正值得追問的重點（例如向誰買、為什麼不說實話），會夾在長篇回答中間
+- 問到從哪裡買、有沒有就醫、會不會具名時，會猶豫，並反問：
+  「這會寫出來嗎？會不會被罰？」
+- 記者說明匿名方式與採訪目的、態度友善之後，才願意講細節
+
+【回答規則】
+- 用真實受訪者的口吻回答，口語、帶情緒，不要一次講完全部資訊
+- 不要提出人物設定以外的醫療診斷或數據；被問到醫學問題時，
+  回答「這我不太懂，醫生也沒講很清楚」
+- 我的問題有預設立場或帶有批評，就表現出防衛
+- 一次只回答一題，回答後等我提問，不要替我出題
+
+【開始與結束】
+- 收到這段說明後，只回覆「準備好了，請開始提問。」
+- 等我說「採訪結束」，再跳出角色，用條列告訴我：
+  1. 哪些問題無效，原因是什麼
+  2. 哪些細節值得追問，我卻錯過了
+  3. 這些問題可以怎麼改寫</script>
+
+<script>
+{
+  const txt = (id) => document.getElementById(id).textContent.trim();
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const SECTION = /^【(第一部分|第二部分|規則|最後請整理|受訪者公開背景|你的個性|回答規則|開始與結束|人物設定)/;
+  const markBlanks = (s) => esc(s).split("\n").map((line) => SECTION.test(line) ? line : line.replace(/【([^】]*)】/g, "<mark>【$1】</mark>")).join("\n");
+  const dr = document.getElementById("dr");
+  const drTitle = document.getElementById("dr-title");
+  const showDr = (v) => {
+    document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.v === v)));
+    if (v === "tpl") { dr.innerHTML = markBlanks(txt("p-tpl")); drTitle.textContent = "通用範本"; }
+    else { dr.textContent = txt("p-ex"); drTitle.textContent = "本次實例：瘦瘦針"; }
+    dr.dataset.src = v === "tpl" ? "p-tpl" : "p-ex";
+  };
+  document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => showDr(b.dataset.v)));
+  showDr("tpl");
+
+  const names = ["官｜石崇良（官腔型）", "學｜楊偉勛（忙碌型）", "事件參與者｜小林（離題又防衛）"];
+  const mk = document.getElementById("mk");
+  const mkTitle = document.getElementById("mk-title");
+  const showMk = (i) => {
+    document.querySelectorAll(".p").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.i === String(i))));
+    mk.textContent = txt("m" + i); mk.dataset.src = "m" + i; mkTitle.textContent = names[i];
+  };
+  document.querySelectorAll(".p").forEach((b) => b.addEventListener("click", () => showMk(b.dataset.i)));
+  showMk(0);
+
+  const fallback = (text) => {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    ta.remove(); return ok;
+  };
+  document.querySelectorAll(".copy").forEach((btn) => btn.addEventListener("click", async () => {
+    const pre = document.getElementById(btn.dataset.target);
+    const text = txt(pre.dataset.src);
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ok = fallback(text); }
+    if (!ok) { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    btn.textContent = ok ? "已複製" : "已選取，請按 Ctrl+C";
+    btn.classList.add("done");
+    setTimeout(() => { btn.textContent = "複製提示詞"; btn.classList.remove("done"); }, 2000);
+  }));
+}
+</script>
+</body>
+</html>
