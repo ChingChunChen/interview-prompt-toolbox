@@ -18,7 +18,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;overflow-x:clip}
-html{scroll-padding-top:72px}
+html{scroll-padding-top:72px;overflow-x:hidden}
 a{color:var(--blue)}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
@@ -27,7 +27,7 @@ header .kick{font-weight:700;opacity:.9;margin:0 0 6px}
 h1{font-size:clamp(30px,4.6vw,46px);line-height:1.1;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
 header p.lead{margin:0;max-width:62ch;font-size:17px;opacity:.95}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav .scroll{display:flex;flex-wrap:wrap;gap:6px;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto}
 nav a{flex:none;text-decoration:none;color:var(--ink);padding:8px 14px;border-radius:99px;background:var(--soft);font-size:15px}
 nav a:hover,nav a:focus-visible{background:var(--tint);color:var(--teal)}
 h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 8px}
@@ -72,6 +72,7 @@ mark{background:var(--blank);color:var(--blankink);border-radius:4px;padding:0 2
 .rep span{color:var(--mute);font-size:15px}
 footer{color:var(--mute);font-size:14px}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.people,.reports{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){nav{position:static}nav a{padding:6px 12px;font-size:14px}}
 @media(prefers-reduced-motion:no-preference){.copy{transition:background .2s}}
 </style>
 </head>
